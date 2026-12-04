@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Refined Methodology Round | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Refined Methodology Round. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/refined-methodology.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing, Refined Methodology Round</strong></p>
+<p>Config Read, Arrival-Rate Ceiling Test, and a Revised Cold-Start Finding</p>
+<p>Project: bizer-app-a9d8b · Region: us-central1 · Prepared 2026-09-11</p>
+<h2>Summary</h2>
+<p>Following a review of the earlier reports, a refined testing plan was proposed: read each function's configuration before testing, run the Tier 2 ceiling test using a rate-based executor (ramping-arrival-rate) rather than a VU-based one, and redesign the cold-start test as isolated single-request samples across endpoints. This round covers steps 0, 1, and a first pass at step 3 (cold start), which produced a more specific finding than originally expected.</p>
+<h2>Step 0, Configuration Read</h2>
+<p>Read directly from the Cloud Run console for each function (Containers tab). Read-only, no load generated.</p>
+<div class="table-wrap"><table><tr><th><strong>Function</strong></th><th><strong>Concurrency</strong></th><th><strong>Max Instances</strong></th><th><strong>Min Instances</strong></th><th><strong>Timeout</strong></th></tr><tr><td>askMiles</td><td>80</td><td>3</td><td>1</td><td>300s</td></tr><tr><td>askMilesPublic</td><td>80</td><td>3</td><td>(not shown)</td><td>60s</td></tr><tr><td>bizListingPage</td><td>80</td><td>40</td><td>(not shown)</td><td>60s</td></tr><tr><td>directorySitemap</td><td>not located</td><td>not located</td><td>not located</td><td>not located</td></tr></table></div>
+<p><strong>Key finding: bizListingPage is configured for max 40 instances, not the 3-instance global cap described in the brief. askMiles and askMilesPublic do match the brief's documented 3-instance cap. This means the 3-instance ceiling does not apply uniformly to "every function" as stated, it appears to hold for the two askMiles variants but not for bizListingPage. This fully explains the earlier Tier 2 finding that a 250-VU run stayed on a single instance: there was no 3-instance ceiling in play for that function to begin with.</strong></p>
+<p>directorySitemap's exact service name in the Cloud Run console could not be located under that name; its configuration remains unconfirmed. The empirical ceiling test in Step 1 below targeted its actual route directly regardless.</p>
+<h2>Step 1, Ceiling Test (Arrival-Rate Executor)</h2>
+<p>Re-run using ramping-arrival-rate instead of ramping-vus, per the methodology correction: this executor holds request rate steady as specified, rather than allowing rate to vary with response time, which is necessary to cleanly identify a latency "knee."</p>
+<h4>Script</h4>
+<p><code>import http from "k6/http";</code>
+<code>import { check } from "k6";</code>
+<code> </code>
+<code>export const options = {</code>
+<code>  scenarios: {</code>
+<code>    ceiling_test: {</code>
+<code>      executor: "ramping-arrival-rate",</code>
+<code>      startRate: 5,</code>
+<code>      timeUnit: "1s",</code>
+<code>      preAllocatedVUs: 200,</code>
+<code>      maxVUs: 200,</code>
+<code>      stages: [</code>
+<code>        { target: 100, duration: "4m" },</code>
+<code>      ],</code>
+<code>    },</code>
+<code>  },</code>
+<code>};</code>
+<code> </code>
+<code>export default function () {</code>
+<code>  const url = `https://bizer.app/sitemap-directory.xml?lt=${__VU}-${__ITER}`;</code>
+<code>  const res = http.get(url);</code>
+<code>  check(res, { "status 200": (r) =&gt; r.status === 200 });</code>
+<code>}</code></p>
+<h4>Results, ramping 5 to 100 requests/second over 4 minutes</h4>
+<div class="table-wrap"><table><tr><th><strong>Requests</strong></th><th><strong>Achieved Rate</strong></th><th><strong>Avg</strong></th><th><strong>Median</strong></th><th><strong>p95</strong></th><th><strong>Max</strong></th><th><strong>Error rate</strong></th></tr><tr><td>12,598</td><td>~100 req/s</td><td>420ms</td><td>365ms</td><td>519ms</td><td>11.48s</td><td>0.00%</td></tr></table></div>
+<p>No knee was observed. Median and p95 stayed low and stable across the entire ramp from 5 to 100 requests/second, latency did not progressively climb as the target rate increased. Per the proposed framework: since nothing bent by 100 requests/second, the per-instance concurrency and capacity for this route is high enough that the ceiling was not reached from a single test machine at this rate. One isolated 11.48s outlier occurred among 12,598 requests; this is consistent with the connection-overhead pattern discussed in Step 3 below rather than a capacity issue.</p>
+<h2>Step 3, Cold Start (First Pass)</h2>
+<p>Redesigned as single, isolated requests per endpoint on a unique query string, intended to be repeated after 15+ minute idle gaps. Three samples were collected across three different endpoints before a consistent pattern became clear enough to report early.</p>
+<div class="table-wrap"><table><tr><th><strong>Endpoint</strong></th><th><strong>Sample Type</strong></th><th><strong>Duration</strong></th><th><strong>Context</strong></th></tr><tr><td>bizListingPage</td><td>Isolated (idle gap)</td><td>10.23s</td><td>After 15+ min idle</td></tr><tr><td>bizListingPage</td><td>Isolated (idle gap)</td><td>9.32s</td><td>Separate occasion, after idle</td></tr><tr><td>askMilesPublic</td><td>Isolated (fresh process)</td><td>9.76s</td><td>First request of a new k6 process, no prior idle requirement met</td></tr><tr><td>directorySitemap</td><td>Warm (not a true cold sample)</td><td>729ms</td><td>Ran immediately after the 4-minute ceiling test, instance already warm</td></tr></table></div>
+<h4>Revised finding</h4>
+<p>Three separate endpoints (bizListingPage, askMiles, and askMilesPublic, the last confirmed here) all produced strikingly similar isolated-request latencies in the 9-10 second range, despite being different services with different configurations. This consistency across otherwise-unrelated functions points away from a per-function Cloud Run cold-start explanation and toward something more specific: every slow sample was the first request of a brand-new k6 process, with a fresh connection and TLS handshake. Every fast result observed elsewhere in this engagement came from a k6 run with multiple requests, where the connection is reused after the first hit.</p>
+<p>This reframes the "cold start" question: the ~9-10 second cost appears tied to new-connection/TLS setup overhead on first contact, not to a Cloud Run container spinning up from zero. This is a different (and arguably more actionable) finding than a simple per-instance cold-start cost, and is flagged here as the primary Step 3 result pending further confirmation.</p>
+<h2>Recommendations</h2>
+<ul>
+<li>Clarify with Kelsi whether the documented 3-instance global cap should be understood as applying only to the askMiles/askMilesPublic pair, or whether bizListingPage's 40-instance configuration is itself unexpected and worth investigating on his end.</li>
+<li>If the connection-overhead hypothesis for "cold start" matters for user experience (e.g. a user's very first request to the app), it would be worth testing with a proper HTTP client warm-up/keep-alive comparison rather than treating it purely as a Cloud Run instance question.</li>
+<li>directorySitemap's exact service name/config should be confirmed with Kelsi directly, since it could not be located in the Cloud Run console under that name.</li>
+</ul>
+<h2>Next Steps</h2>
+<ul>
+<li>Tier 3 (question 3, p50/p95 at 5/10/20 VUs) is already complete, covered in the prior Brief Follow-Up report.</li>
+<li>Move to the newly approved Tier 5 batch: 50 requests at 5 concurrent, then 50 at 10 concurrent, fresh thread per user, watching memory utilization on the 2 GiB function and asserting result.text is a real answer.</li>
+</ul>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/refined-methodology.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

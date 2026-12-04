@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Interim Report | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Interim Report. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/tier-1-2.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing </strong><strong>,  Interim Report</strong></p>
+<p>Tier 1 (Static Hosting) &amp; Tier 2 (Server-Rendered Pages)</p>
+<p>Project: bizer app</p>
+<p>Summary</p>
+<p>Tier 1 (static hosting) and Tier 2 (server rendered listing pages) were load tested using k6, following the target list and rules of engagement in the Bizer Load Testing Brief. Tier 1 showed no signs of a ceiling at up to 100 virtual users. Tier 2 showed intermittent request queueing consistent with the documented 3-instance-per-function cap, visible in Cloud Run as elevated "Pending" time rather than as 429 responses or 5xx errors. No 5xx errors were observed on any target across five test runs.</p>
+<p>Tier 3 (public AI chat) has not started it requires a written Gemini spend cap and approved request count from Kelsi before any run, per the brief's rules of engagement.</p>
+<p>Tier 1, Static Hosting</p>
+<p>Targets: bizer.app/, /app-market, /support (Firebase Hosting / CDN, no backend function involved).</p>
+<p>Script</p>
+<p><code>import http from "k6/http";
+import { check, sleep } from "k6";
+ 
+export const options = {
+  scenarios: {
+    baseline: { executor: "ramping-vus", startVUs: 0, stages: [
+      { duration: "30s", target: 5 },
+      { duration: "1m", target: 20 },
+      { duration: "30s", target: 0 },
+    ]},
+  },
+  thresholds: {
+    http_req_failed: ["rate&lt;0.05"],
+    http_req_duration: ["p(95)&lt;3000"],
+  },
+};
+ 
+const targets = [
+  "</code><a href="https://bizer.app/" target="_blank" rel="noopener"><u><code>https://bizer.app/</code></u></a><code>",
+  "</code><a href="https://bizer.app/app-market" target="_blank" rel="noopener"><u><code>https://bizer.app/app-market</code></u></a><code>",
+  "</code><a href="https://bizer.app/support" target="_blank" rel="noopener"><u><code>https://bizer.app/support</code></u></a><code>",
+];
+ 
+export default function () {
+  const url = targets[Math.floor(Math.random() * targets.length)];
+  const res = http.get(url);
+  check(res, { "status 200": (r) =&gt; r.status === 200 });
+  sleep(1);
+}</code></p>
+<p>Results</p>
+<div class="table-wrap"><table><tr><th><strong>Run</strong></th><th><strong>VUs</strong></th><th><strong>Requests</strong></th><th><strong>Duration</strong></th><th><strong>p95 latency</strong></th><th><strong>Error rate</strong></th></tr><tr><td>1, ramping</td><td>0→20</td><td>1,237</td><td>2m00s</td><td>350ms</td><td>0.00%</td></tr><tr><td>2, fixed burst</td><td>100</td><td>5,009</td><td>16.4s</td><td>372ms</td><td>0.00%</td></tr></table></div>
+<p>Both runs passed thresholds (p95 &lt; 3000ms, error rate &lt; 5%) with wide margin. Latency stayed essentially flat between 20 and 100 concurrent users (avg 290ms → 302ms), and throughput scaled from ~10 req/s to ~305 req/s with zero errors. This matches the brief's expectation that Tier 1 is "effectively unlimited"  no ceiling was found at the concurrency levels tested.</p>
+<p>Tier 2, Server-Rendered Pages</p>
+<p>Targets: /biz/la/southern-farms-specialty-meats (bizListingPage), the .md variant, and the two sitemap endpoints. Each of these reads Firestore and renders HTML server-side under a global cap of 3 instances per function.</p>
+<p>Script (30 VU / 100 VU variants, shared target list, executor changed)</p>
+<p><code>import http from "k6/http";
+import { check } from "k6";
+ 
+export const options = {
+  scenarios: {
+    tier2_burst: {
+      executor: "ramping-vus", // or "shared-iterations" / "constant-vus" per run
+      // see per-run parameters below
+    },
+  },
+  thresholds: {
+    http_req_failed: [{ threshold: "rate&lt;0.25", abortOnFail: true }],
+    http_req_duration: ["p(95)&lt;10000"],
+  },
+};
+ 
+const targets = [
+  "</code><a href="https://bizer.app/biz/la/southern-farms-specialty-meats" target="_blank" rel="noopener"><u><code>https://bizer.app/biz/la/southern-farms-specialty-meats</code></u></a><code>",
+  "</code><a href="https://bizer.app/biz/la/southern-farms-specialty-meats.md" target="_blank" rel="noopener"><u><code>https://bizer.app/biz/la/southern-farms-specialty-meats.md</code></u></a><code>",
+  "</code><a href="https://bizer.app/sitemap-directory.xml" target="_blank" rel="noopener"><u><code>https://bizer.app/sitemap-directory.xml</code></u></a><code>",
+  "</code><a href="https://bizer.app/sitemap-sites.xml" target="_blank" rel="noopener"><u><code>https://bizer.app/sitemap-sites.xml</code></u></a><code>",
+];
+ 
+export default function () {
+  const url = targets[Math.floor(Math.random() * targets.length)];
+  const res = http.get(url);
+  check(res, { "status 200": (r) =&gt; r.status === 200 });
+}</code></p>
+<p>Results</p>
+<div class="table-wrap"><table><tr><th><strong>Run</strong></th><th><strong>VUs</strong></th><th><strong>Requests</strong></th><th><strong>Duration</strong></th><th><strong>p95 / max latency</strong></th><th><strong>Error rate</strong></th></tr><tr><td>1, ramping</td><td>0→30</td><td>6,644</td><td>2m00s</td><td>292ms / 11.62s</td><td>0.00%</td></tr><tr><td>2, fixed burst</td><td>100</td><td>3,000</td><td>9.2s</td><td>314ms / 396ms</td><td>0.00%</td></tr><tr><td>3, sustained</td><td>50 (constant)</td><td>23,576</td><td>2m00s</td><td>287ms / 654ms</td><td>0.00%</td></tr></table></div>
+<p>All three runs passed error-rate and p95 thresholds, and no 5xx responses were logged on any target. However, k6's own numbers under-represent what happened server-side: correlating against Cloud Run's own metrics for bizListingPage during Run 1 and Run 2 surfaced queueing that k6's max-latency figure only partially captured.</p>
+<p>Cloud Run evidence, Run 1 (30 VU ramping, ~2026-09-09 05:22 to 05:25)</p>
+<p><em>Zoomed to the test window: End-to-end request latency (left) and Latency breakdown (right) for bizListingPage. Pending time (purple, right chart) climbed to nearly 5s during the run </em><em>,  well above routing, execution, or egress time.</em></p>
+<p><em>Same window: Request count for bizListingPage peaked at ~0.02 req/s (only one of the four test URLs hits this specific function), with Request latencies climbing toward ~1000ms at the same timestamp.</em></p>
+<p>Cloud Run evidence, Run 2 (100 VU fixed burst, 2026-09-09 14:58:00)</p>
+<p><em>A single sampled request during the 100 VU run shows 8.29s Pending time, 0.93s User execution, and negligible routing/ingress/egress </em><em>,  the delay was entirely queueing for a free instance, not slow code.</em></p>
+<p>This directly answers the brief's question 1 ("what does the client see when it hits the cap"): the client sees queued latency, not a 429 or a hard timeout. Question 2 (per-instance concurrency) and question 5 (Firestore transaction contention) still need dedicated follow-up runs, since the current data confirms the queueing exists but not its exact threshold.</p>
+<p>Note on inconsistency</p>
+<p>Run 3 (50 VU, sustained for a full 2 minutes) showed no equivalent spike from k6's side, despite higher total request volume than Run 1. This suggests the ceiling is not a fixed VU threshold but is sensitive to burst timing  likely because Cloud Run's autoscaling adds capacity quickly after an initial squeeze, so a brief burst can catch it cold while a longer sustained load gives it time to stabilize. This itself is relevant to the brief's cold start question and is worth a dedicated cold start test: a single request after an idle period, repeated at intervals.</p>
+<p>Findings So Far</p>
+<p>No 5xx errors observed on any Tier 1 or Tier 2 target across five runs.</p>
+<p>Tier 1 (Firebase Hosting/CDN) shows no ceiling up to 100 concurrent virtual users; latency stayed flat and error rate stayed at 0%.</p>
+<p>Tier 2 (bizListingPage) shows real but intermittent queueing consistent with the documented 3-instance cap  seen as Pending time in Cloud Run (up to 8.29s in one sampled request), not as 429s.</p>
+<p>The queueing did not appear consistently across all runs, including one run with higher total volume than the run where it appeared  indicating timing/burst pattern matters as much as raw concurrency.</p>
+<p>Tier 3 (public AI chat) is scoped and ready to run, pending a written Gemini spend cap and approved request count from Kelsi.</p>
+<p>Recommendations (Preliminary)</p>
+<p>Cloud Run CPU quota increase for the 3 instance capped functions remains the first recommendation if the queueing pattern is confirmed as a sustained issue rather than a cold-start artifact  a dedicated test is needed to distinguish the two.</p>
+<p>A cold start specific test (single requests after idle periods) would isolate whether the Pending spikes are startup cost or genuine capacity contention.</p>
+<p>Get the Tier 3 spend cap approved so AI tier testing (the most product relevant path) is not blocked.</p>
+<p>Next Steps</p>
+<p>Checked scripts into scripts/loadtest/ as noted in the brief (pending).</p>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/tier-1-2.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

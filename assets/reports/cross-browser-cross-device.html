@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer, Cross-Browser &amp; Cross-Device Test Report | Star Portfolio</title>
+<meta name="description" content="Bizer, Cross-Browser &amp; Cross-Device Test Report. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/cross-browser-cross-device.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer </strong><strong>,  Cross-Browser &amp; Cross-Device Test Report</strong></p>
+<p>Web app (bizer.app) and iOS (TestFlight) · Prepared 2026-09-09</p>
+<p>Summary</p>
+<p>Bizer was tested across Windows (Chrome), macOS, and iOS (TestFlight build). Core functionality, the Miles chat agent, threads, notifications, and business Q&amp;A, worked consistently across all platforms with no lag or crashes observed. One platform limitation and two browser console issues were found during testing and are detailed below.</p>
+<div class="table-wrap"><table><tr><th><strong>Platform</strong></th><th><strong>Method</strong></th><th><strong>Result</strong></th></tr><tr><td>Windows, Chrome/Brave</td><td>Web app (bizer.app)</td><td>Working, 2 console issues found (see Findings)</td></tr><tr><td>macOS</td><td>Web app (native app is iOS-only)</td><td>Working via browser, see platform note</td></tr><tr><td>iOS</td><td>TestFlight beta build</td><td>Working, no issues observed</td></tr><tr><td>Android</td><td>Previously tested (per earlier session)</td><td>No issues reported</td></tr></table></div>
+<p>Platform Notes</p>
+<p>macOS, native app not available</p>
+<p>The Bizer TestFlight build is iOS-only; attempting to open it on macOS returns "Bizer can only be tested on an iOS device." Mac coverage was therefore completed through the web app in a desktop browser rather than a native app, since no native Mac build exists yet.</p>
+<p><em>TestFlight on macOS confirming the build is restricted to iOS devices.</em></p>
+<p>iOS, TestFlight</p>
+<p>The app loaded quickly with no lag. The Miles chat responded smoothly to a free-form question with no delay or crash.</p>
+<p><em>Bizer home screen on iOS via TestFlight.</em></p>
+<p><em>Miles responding to "How do I go about remote jobs" </em><em>,  fast, coherent response, no lag.</em></p>
+<p>Windows, Chrome/Brave (Web App)</p>
+<p>The web app was exercised across the dashboard, threads/chat, and notifications views, and with several free-form business questions to Miles. All pages loaded responsively and Miles' responses returned quickly and coherently.</p>
+<p><em>Dashboard view </em><em>,  'Good afternoon, ptechtester' greeting, onboarding checklist, and tab navigation (Miles / Search / Shop / Businesses / Videos).</em></p>
+<p><em>Miles answering "Do locations affect business of every kind" with a structured, categorized response.</em></p>
+<p><em>Miles answering a question about starting a career in crypto/Web3 </em><em>,  response streamed in cleanly.</em></p>
+<p><em>Threads view showing activity log </em><em>,  each Miles action (e.g. 'Ran update business plan') logged with timestamp and duration.</em></p>
+<p><em>Notifications page </em><em>,  proactive nudge from Miles about connecting a bank/accounting app.</em></p>
+<p>Findings</p>
+<p>1. Two failed requests to the auth endpoint (400 error)</p>
+<p>Opening DevTools on the Windows/Chrome session surfaced two failed requests to identitytoolkit.googleapis.com (Firebase Authentication), each returning HTTP 400. These did not visibly block app functionality during this session, but repeated 400s against the auth endpoint are worth a look, since they may indicate a malformed request (e.g. an expired or missing token being retried) rather than a one-off network blip.</p>
+<p>2. Deprecated meta tag warning</p>
+<p>The console also flagged that &lt;meta name="apple-mobile-web-app-capable" content="yes"&gt; is deprecated, with a recommendation to use &lt;meta name="mobile-web-app-capable" content="yes"&gt; instead. Cosmetic/future-proofing issue, not currently breaking anything, but worth updating since Apple/browsers may drop support for the old tag over time.</p>
+<p><em>Console output: 2 errors (400 on identitytoolkit.googleapis.com, twice) and 1 deprecation warning.</em></p>
+<p><em>Sources panel during the same session, for reference </em><em>,  no breakpoints hit, included for context.</em></p>
+<p>Recommendations</p>
+<p>Investigate the two 400 responses from identitytoolkit.googleapis.com  capture the request payload to determine whether this is a malformed auth request, an expired token retry, or expected behavior for unauthenticated/preview sessions.</p>
+<p>Update the deprecated apple mobile web app capable meta tag to mobile-web-app-capable to avoid future compatibility issues.</p>
+<p>No action needed for macOS beyond noting that native testing isn't possible until a Mac build exists  current web app coverage is sufficient for now.</p>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/cross-browser-cross-device.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

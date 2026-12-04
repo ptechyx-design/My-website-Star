@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Tier 5 Report | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Tier 5 Report. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/tier-5.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing </strong><strong>, </strong><strong> Tier 5 Report</strong></p>
+<p>Signed in Miles, askMiles</p>
+<p>Project: bizer-app-a9d8b · </p>
+<p>Summary</p>
+<p>Tier 5 (signed in Miles) was tested against the askMiles callable. Kelsi approved use of a personal account (rather than a dedicated loadtest  test business, as specified in the brief) for this tier after the deviation was flagged; this was a deliberate, informed decision on his part. An initial run of 20 approved requests failed 100% with 401 Unauthenticated errors. Root cause investigation via Cloud Run logs and a controlled curl test identified the cause as a truncated bearer token in the script  not an infrastructure, auth, or backend issue. A corrected script was verified to succeed (HTTP 200) using 1 of a smaller follow-up request allowance Kelsi approved for diagnostics.</p>
+<p>Approvals on Record</p>
+<p>Initial request cap: up to 20 requests (consumed in full on the failed run)</p>
+<p>Account: Kelsi explicitly approved using the tester's personal account/business in place of a dedicated test business.</p>
+<p>Follow up: a smaller diagnostic request count approved after the initial 20 failed, used to confirm the fix (1 request consumed)</p>
+<p>Target</p>
+<p>Function: askMiles (signed-in, Firebase callable). Body: {"data": {"businessId": "biz-kICtB8q5S8aC", "threadId": "...", "message": "..."}}. Requires Authorization: Bearer &lt;Firebase ID token&gt; for the signed-in account.</p>
+<p>Incident: Initial 20-Request Run Failed 100%</p>
+<p>The first full run (20 iterations, 3 VUs) returned 0% success, every request failed the http_req_failed threshold. The script itself did not log response bodies, so the specific cause wasn't visible from that run alone.</p>
+<p>Root-cause investigation</p>
+<p>A single request debug script with response logging was run separately. It returned a clean 401 with body {"error":{"message":"Unauthenticated","status":"UNAUTHENTICATED"}}.</p>
+<p>Cloud Run logs for askMiles (Logs tab, time range reset to the actual test window) showed the true server-side reason: "FirebaseAuthError: Decoding Firebase ID token failed. Make sure you passed the entire string JWT which represents an ID token," followed by "Callable request verification failed: Auth token was rejected."</p>
+<p>This confirmed the issue was a malformed/truncated token being sent, not token expiry, wrong business ID, or a backend authorization problem.</p>
+<p>A direct curl request using a complete, correctly-copied token succeeded immediately (HTTP 200, valid response text), isolating the fault to how the token string was being copied into the k6 script file rather than any part of the actual system under test.</p>
+<p>Corrected Script</p>
+<p><code>import http from "k6/http";
+ 
+export const options = {
+  vus: 1,
+  iterations: 1,
+};
+ 
+const URL = "</code><a href="https://us-central1-bizer-app-a9d8b.cloudfunctions.net/askMiles" target="_blank" rel="noopener"><u><code>https://us-central1-bizer-app-a9d8b.cloudfunctions.net/askMiles</code></u></a><code>";
+const ID_TOKEN = "&lt;complete, untruncated Firebase ID token&gt;";
+const BUSINESS_ID = "biz-kICtB8q5S8aC";
+ 
+export default function () {
+  const res = http.post(
+    URL,
+    JSON.stringify({
+      data: {
+        businessId: BUSINESS_ID,
+        threadId: "loadtest-confirmedworking",
+        message: "test",
+      },
+    }),
+    {
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${ID_TOKEN}`,
+      },
+      timeout: "60s",
+    }
+  );
+  console.log("STATUS: " + res.status);
+  console.log("BODY: " + res.body);
+}</code></p>
+<p>Result</p>
+<div class="table-wrap"><table><tr><th><strong>Requests</strong></th><th><strong>Duration</strong></th><th><strong>Latency</strong></th><th><strong>Status</strong></th><th><strong>Error rate</strong></th></tr><tr><td>1</td><td>6.1s</td><td>3.28s</td><td>200</td><td>0.00%</td></tr></table></div>
+<p>The corrected request returned a valid response, including generated conversational text and shelf/product suggestions  confirming the full signed in path works end to end: authentication, business memory lookup, and response generation.</p>
+<p>Findings</p>
+<p>The askMiles endpoint, auth flow, and business ID are all working correctly. The 20-request failure was a client-side scripting error (truncated bearer token), not a backend defect.</p>
+<p>Single request latency for signed in Miles (3.28s) is markedly higher than Tier 3's public chat (avg 1.74s), consistent with the brief's description of this endpoint loading business memory and being the slowest, most expensive path.</p>
+<p>Firebase ID tokens are cached client-side and are not renewed on a simple page refresh  only a full sign-out/sign-in reliably forces a new token. This is useful operational knowledge for any future testing on this tier.</p>
+<p>Sample size for working requests is currently very small (n=1), since the original 20-request allowance was spent on the failed run before the cause was identified.</p>
+<p>Recommendations</p>
+<p>If further Tier 5 testing is valuable, request a fresh, small request allowance (e.g. 10-20) now that the script is confirmed working, to get a real latency/error-rate distribution under light concurrency.</p>
+<p>No backend changes are indicated by this tier's findings  the failure was fully explained by a client-side scripting mistake.</p>
+<p>For any future signed in testing, budget a small (1-3 request) verification step before committing a full approved request count, to avoid spending approval on undiagnosed failures.</p>
+<p>Next Steps</p>
+<p>Awaiting Kelsi's decision as the script is verified working.</p>
+<p>All five tiers from the brief have now been attempted more than once; Tiers 1-4 are fully reported with clean data, Tier 5 has a verified successful call .</p>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/tier-5.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

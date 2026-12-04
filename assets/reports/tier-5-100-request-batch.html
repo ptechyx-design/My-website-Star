@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Tier 5 Report (100-Request Batch) | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Tier 5 Report (100-Request Batch). Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/tier-5-100-request-batch.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing, Tier 5 Report (100-Request Batch)</strong></p>
+<p>Signed-in Miles, askMiles, 50 @ 5 VU, then 50 @ 10 VU</p>
+<p>Project: bizer-app-a9d8b · Region: us-central1 · Prepared 2026-09-11</p>
+<h2>Summary</h2>
+<p>Following the successful single-request verification in the earlier Tier 5 report, Kelsi approved a fuller batch: 50 requests at 5 concurrent virtual users, then 50 at 10 concurrent, each with a fresh thread ID, watching memory utilization on the 2 GiB askMiles function, and asserting that each response is a genuine answer rather than an apology or refusal. Both runs completed with 0% errors and 100% of responses passing the real-answer assertion. Memory utilization stayed well within capacity throughout.</p>
+<h2>Approval on Record</h2>
+<ul>
+<li>100 requests total: 50 at 5 concurrent VUs, 50 at 10 concurrent VUs</li>
+<li>Fresh threadId per user/iteration</li>
+<li>Watch memory utilization on askMiles (2 GiB allocation)</li>
+<li>Assert result.text is a real answer, not an apology</li>
+</ul>
+<h2>Script (shared pattern, VU count changed between runs)</h2>
+<p><code>import http from "k6/http";</code>
+<code>import { check } from "k6";</code>
+<code> </code>
+<code>export const options = {</code>
+<code>  scenarios: {</code>
+<code>    tier5_batch: {</code>
+<code>      executor: "shared-iterations",</code>
+<code>      vus: 5, // or 10 for the second run</code>
+<code>      iterations: 50,</code>
+<code>      maxDuration: "5m",</code>
+<code>    },</code>
+<code>  },</code>
+<code>  thresholds: {</code>
+<code>    http_req_failed: [{ threshold: "rate&lt;0.25", abortOnFail: true, delayAbortEval: "1m" }],</code>
+<code>  },</code>
+<code>};</code>
+<code> </code>
+<code>const URL = "https://us-central1-bizer-app-a9d8b.cloudfunctions.net/askMiles";</code>
+<code>const ID_TOKEN = "&lt;fresh Firebase ID token&gt;";</code>
+<code>const BUSINESS_ID = "biz-kICtB8q5S8aC";</code>
+<code> </code>
+<code>export default function () {</code>
+<code>  const threadId = `loadtest-${__VU}-${__ITER}`;</code>
+<code>  const res = http.post(</code>
+<code>    URL,</code>
+<code>    JSON.stringify({</code>
+<code>      data: {</code>
+<code>        businessId: BUSINESS_ID,</code>
+<code>        threadId,</code>
+<code>        message: "What should I focus on this week?",</code>
+<code>      },</code>
+<code>    }),</code>
+<code>    {</code>
+<code>      headers: {</code>
+<code>        "Content-Type": "application/json",</code>
+<code>        "Authorization": `Bearer ${ID_TOKEN}`,</code>
+<code>      },</code>
+<code>      timeout: "60s",</code>
+<code>    }</code>
+<code>  );</code>
+<code>  check(res, {</code>
+<code>    "status 200": (r) =&gt; r.status === 200,</code>
+<code>    "has real answer, not apology": (r) =&gt; {</code>
+<code>      if (r.status !== 200) return false;</code>
+<code>      try {</code>
+<code>        const text = r.json("result.text") || "";</code>
+<code>        const lower = text.toLowerCase();</code>
+<code>        const apologyPhrases = ["i don't know", "i'm not sure", "i can't help", "sorry", "unavailable", "i don't have"];</code>
+<code>        return text.length &gt; 10 &amp;&amp; !apologyPhrases.some((p) =&gt; lower.includes(p));</code>
+<code>      } catch (e) {</code>
+<code>        return false;</code>
+<code>      }</code>
+<code>    },</code>
+<code>  });</code>
+<code>}</code></p>
+<h2>Results</h2>
+<div class="table-wrap"><table><tr><th><strong>Run</strong></th><th><strong>VUs</strong></th><th><strong>Requests</strong></th><th><strong>Duration</strong></th><th><strong>Avg</strong></th><th><strong>Median</strong></th><th><strong>p95</strong></th><th><strong>Max</strong></th><th><strong>Error rate</strong></th></tr><tr><td>Batch 1</td><td>5</td><td>50</td><td>2m32.7s</td><td>13.54s</td><td>12.09s</td><td>20.94s</td><td>23.35s</td><td>0.00%</td></tr><tr><td>Batch 2</td><td>10</td><td>50</td><td>1m11.5s</td><td>12.47s</td><td>11.19s</td><td>18.61s</td><td>25.29s</td><td>0.00%</td></tr></table></div>
+<p>100 total requests across both batches. Every single response passed both checks: HTTP 200, and the real-answer assertion (non-empty, more than 10 characters, no apology/refusal phrasing). Zero errors, zero apologetic or empty responses.</p>
+<h4>Concurrency comparison</h4>
+<p>Doubling concurrency from 5 to 10 VUs did not degrade performance, median latency improved slightly (12.09s to 11.19s) and total wall-clock time for the same 50-request count roughly halved (2m33s to 1m12s), since more requests were in flight simultaneously. This suggests the function handles this level of increased concurrency efficiently rather than showing signs of contention.</p>
+<h4>Memory utilization</h4>
+<p><img src="img/tier-5-100-request-batch-1.png" alt="Figure from the report"></p>
+<p><em>Container memory utilization on askMiles during both batches (approx. 21:50 to 21:58). Baseline ~10-11%, rising to ~15-17% at p50/p95/p99 during the test window, then leveling off, well within the 2 GiB allocation.</em></p>
+<h2>Findings</h2>
+<ul>
+<li>0% error rate and 100% real-answer assertion pass rate across all 100 requests at both concurrency levels.</li>
+<li>Memory utilization peaked around 15-17% of the 2 GiB allocation, substantial headroom remains even at 10 concurrent users on this function.</li>
+<li>Latency for signed-in Miles (avg 12-14s) is markedly higher than Tier 3 public chat (avg 1.74s), consistent with this endpoint's heavier per-request work (business memory recall, potential tool calls, Firestore writes).</li>
+<li>Concurrency scaling from 5 to 10 VUs showed no negative impact, if anything, latency was marginally better at higher concurrency, suggesting no contention issue at this scale.</li>
+</ul>
+<h2>Recommendations</h2>
+<ul>
+<li>No infrastructure concerns identified at 5-10 concurrent users on askMiles, memory and error rate both indicate comfortable headroom.</li>
+<li>If product-relevant, the 12-14 second average response time for signed-in Miles may be worth discussing from a UX perspective (independent of infrastructure capacity), since this is a real per-request cost tied to the business-memory-lookup work this endpoint performs.</li>
+<li>If further Tier 5 testing is desired, a higher-concurrency run (e.g. 20-30 VUs) would help confirm whether the favorable 5→10 VU trend continues or where the 3-instance cap on this function eventually becomes a bottleneck.</li>
+</ul>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/tier-5-100-request-batch.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

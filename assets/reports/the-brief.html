@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load-Testing Brief | Star Portfolio</title>
+<meta name="description" content="The original load-testing brief from Kelsi for the Bizer platform, from the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/the-brief.pdf" download>Download the original PDF</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, the brief</p>
+<h1>Bizer Load-Testing Brief</h1>
+<p>Written 2026-09-08 Project bizer-app-a9d8b · HAND-OFF PACKET · EXTERNAL ENGAGEMENT</p>
+<p>region us-central1</p>
+<p>Owner Kelsi · he decides the budget and the window</p>
+<p>1</p>
+<p>What you are testing</p>
+<p>2</p>
+<p>The fact that shapes every test</p>
+<p>3</p>
+<p>Rules of engagement</p>
+<p>4</p>
+<p>Targets</p>
+<p>5</p>
+<p>What we want to learn</p>
+<p>6</p>
+<p>What Kelsi gives the tester</p>
+<p>7</p>
+<p>What the tester delivers</p>
+<p>8</p>
+<p>Cleanup</p>
+<p>A</p>
+<p>Starting k6 script</p>
+<p>01</p>
+<p>What you are testing</p>
+<p>Bizer is an AI-agent platform for small businesses. The agent is called Miles. A business connects its tools (email, calendar, point of sale, website), and Miles uses them on the business's behalf and remembers what it learns. LAYER</p>
+<p>TECHNOLOGY</p>
+<p>WHERE</p>
+<p>Web app</p>
+<p>React single-page app, Vite build</p>
+<p>Firebase Hosting at https://bizer.a pp</p>
+<p>iOS app</p>
+<p>Same web bundle in a Capacitor shell</p>
+<p>App Store</p>
+<p>Backend</p>
+<p>Firebase Cloud Functions v2 (Cloud Run underneath), Node 22,</p>
+<p>Region us-central1 , project bizer</p>
+<p>about 280 functions</p>
+<p>-app-a9d8b</p>
+<p>Database</p>
+<p>Firestore</p>
+<p>Same project</p>
+<p>AI</p>
+<p>Google Gemini, OpenAI as failover for some calls</p>
+<p>Called from the functions</p>
+<p>Some pages on bizer.app are served by a function rather than static hosting. Business profiles under /biz/** , mini sites under /sites/** , and the sitemaps are rendered on the server at request time.</p>
+<p>The one fact that shapes every test</p>
+<p>02</p>
+<p>ENVIRONMENTS</p>
+<p>1 Production only. There is no staging project.</p>
+<p>MAX INSTANCES, EVERY FUNCTION</p>
+<p>3 Set globally because the regional Cloud Run CPU quota ran out.</p>
+<p>MILES CHAT FUNCTION</p>
+<p>2 GiB · 300 s One instance always warm. Most others: 256 to 512 MiB, 30 to 120 s.</p>
+<p>Every request you send hits the real database, the real Gemini account, and the real analytics. One instance serves many concurrent requests, so the number we most want from you is the concurrency at which each target starts returning 429s or queueing. That ceiling is a quota problem, not a code problem. Knowing where it sits is the point of this engagement.</p>
+<p>Rules of engagement</p>
+<p>03 DO</p>
+<p>DO NOT</p>
+<p>Run every AI test with a fixed request count, never an open-ended duration.</p>
+<p>Call any endpoint that sends something to a real person: email, SMS, push, invoices,</p>
+<p>Use a fresh session ID per virtual user on the public chat and search endpoints. Both count messages per session and shut off after a cap.</p>
+<p>Stripe. The target list in section 4 is the whole safe list.</p>
+<p>Prefix every session ID and test business name with loadtest- so we can find and delete what you created.</p>
+<p>gives you.</p>
+<p>Tell Kelsi the day and the hour before a run so he can watch spend.</p>
+<p>limit per IP by design.</p>
+<p>Stop immediately if the error rate on any target passes 25 percent for more than a minute, or if Kelsi asks.</p>
+<p>Sign in as, or send requests for, any business except the test business Kelsi Run from more than one source IP unless Kelsi has agreed. Several endpoints rateAttempt to bypass the session caps or perIP limits. If a cap stops your test, that is a finding. Write it down. Test the OAuth callback URLs, the Twilio webhooks, the Stripe webhook, or anything under /admin .</p>
+<p>Budget Kelsi sets a dollar cap on Gemini spend before the first AI run. Assume a public-chat turn costs a fraction of a cent and a signed-in turn costs more, because it loads the business's memory and may call tools. Ask for the cap in writing and plan the AI request counts against it.</p>
+<p>Kill switch Kelsi can turn Miles off for everyone from the Miles page of the admin console at bizer.app/admin . The functions read the flag at appConfig/miles in Firestore and cache it briefly, so the switch takes effect within a minute. If every AI endpoint starts returning the same short "Miles is unavailable" text, that is the switch, not a failure.</p>
+<p>04</p>
+<p>Targets</p>
+<p>Every callable speaks the Firebase callable protocol: POST a JSON body shaped {"data": {...}} , and the reply is {"result": {...}} . Signed-in callables need Authorization: Bearer &lt;Firebase ID token&gt; . Base URL for all functions: https://us-central1-bizer-app-a9d8b.cloudfunctions.net/&lt;functionName&gt;</p>
+<p>Tier 1 · Static hosting</p>
+<p>FREE</p>
+<p>TARGET</p>
+<p>METHOD</p>
+<p>NOTES</p>
+<p>https://bizer.app/</p>
+<p>GET</p>
+<p>App shell</p>
+<p>https://bizer.app/app-market</p>
+<p>GET</p>
+<p>Prerendered public page</p>
+<p>https://bizer.app/support</p>
+<p>GET</p>
+<p>Prerendered public page</p>
+<p>https://bizer.app/assets/*</p>
+<p>GET</p>
+<p>Hashed static assets. Take paths from the HTML.</p>
+<p>This measures Firebase Hosting and its CDN, not Bizer's code. Run it first as a baseline. Expect it to be effectively unlimited.</p>
+<p>Tier 2 · Server-rendered pages</p>
+<p>FREE</p>
+<p>MINOR SIDE EFFECTS</p>
+<p>TARGET</p>
+<p>FUNCTION</p>
+<p>SIDE EFFECT</p>
+<p>https://bizer.app/biz/&lt;state&gt;/&lt;slug&gt;</p>
+<p>bizListingPage</p>
+<p>Increments that listing's daily visit counter Same counter</p>
+<p>https://bizer.app/biz/&lt;state&gt;/&lt;slug&gt;.m</p>
+<p>bizListingMarkdow</p>
+<p>d</p>
+<p>n</p>
+<p>https://bizer.app/sites/&lt;slug&gt;</p>
+<p>miniSitePage</p>
+<p>None</p>
+<p>https://bizer.app/sitemap-directory.xm</p>
+<p>directorySitemap</p>
+<p>None</p>
+<p>miniSitesSitemap</p>
+<p>None</p>
+<p>l https://bizer.app/sitemap-sites.xml</p>
+<p>These are the right targets for finding the three-instance ceiling. Each reads Firestore and builds HTML, with no model call. Kelsi will name one listing slug for you so the visit-counter pollution lands on a listing he chooses. Read the ceiling from the Cloud Run console: instance count, request latency, and 429 count, per function, while the test runs.</p>
+<p>Tier 3 · Public AI chat FUNCTION</p>
+<p>COSTS MONEY</p>
+<p>BODY</p>
+<p>CAP</p>
+<p>askMilesPub</p>
+<p>{"data": {"message": "...", "history": [], "se</p>
+<p>lic</p>
+<p>ssionId": "loadtest-&lt;vu&gt;-&lt;ts&gt;"}}</p>
+<p>12 messages per session, then a polite refusal with HTTP 200</p>
+<p>No auth. Every call is a real Gemini turn. A run of 200 requests at 20 virtual users is a sensible first size. Capture p50 and p95 latency, the error rate, and the point at which the three instances saturate.</p>
+<p>Tier 4 · Public search</p>
+<p>COSTS MONEY</p>
+<p>PER-IP LIMIT</p>
+<p>FUNCTION</p>
+<p>BODY</p>
+<p>LIMITS</p>
+<p>bizerSearchStream</p>
+<p>{"query": "...", "sessionId": "loadte</p>
+<p>POST, plain JSON, server-sentevents reply</p>
+<p>st-&lt;vu&gt;-&lt;ts&gt;"}</p>
+<p>40 per session · 120 per source IP per day</p>
+<p>One machine can send at most 120 real searches a day before every further call is refused. That is by design. Do not work around it. A repeated identical query is served from a shared cache after the first hit, so a cache test and a model test are different tests: one fixed query measures the cache path, 120 distinct queries measure the model path.</p>
+<p>Tier 5 · Signed-in Miles FUNCTION</p>
+<p>COSTS THE MOST</p>
+<p>NEEDS THE TEST ACCOUNT</p>
+<p>BODY</p>
+<p>AUTH</p>
+<p>askMile</p>
+<p>{"data": {"businessId": "&lt;test business&gt;", "threadId": "load</p>
+<p>s</p>
+<p>test-&lt;vu&gt;", "message": "..."}}</p>
+<p>Bearer ID token for the test account</p>
+<p>This is the real product path: it loads the business's memory, may call tools, and writes the turn to Firestore. It is the slowest and most expensive. Run it last, small, and with Kelsi watching. Do not exceed the request count he approves. Getting an ID token. Sign in to https://bizer.app as the test account in a browser. Open DevTools, Application, IndexedDB, firebaseLocalStorageDb , and copy the stsTokenManager.refreshToken value. Exchange it for a fresh one-hour ID token whenever you need one: curl -s -X POST \ "https://securetoken.googleapis.com/v1/token?key=&lt;WEB_API_KEY&gt;" \ -H "Content-Type: application/x-www-form-urlencoded" \ -d "grant_type=refresh_token&amp;refresh_token=&lt;REFRESH_TOKEN&gt;"</p>
+<p>The web API key is public and is in the app's own HTML. The refresh token is not. Treat it like a password and delete it when the engagement ends.</p>
+<p>05</p>
+<p>What we want to learn</p>
+<p>Answer these, in this order. 1</p>
+<p>At what concurrency does each Tier 2 function hit the three-instance cap, and what does the client see when it does: a 429, a timeout, or queued latency?</p>
+<p>2</p>
+<p>What is the per-instance concurrency in practice? Cloud Run defaults to 80 concurrent requests per instance. Does Bizer reach that before latency degrades, or does memory or CPU bite first?</p>
+<p>3</p>
+<p>What are p50 and p95 latencies for askMilesPublic at 5, 10, and 20 virtual users, and where does the error rate leave zero?</p>
+<p>4</p>
+<p>Is the first request after a quiet period materially slower than the rest on functions other than askMiles ? That is cold-start cost, and we want the number.</p>
+<p>5</p>
+<p>Does the Firestore transaction that counts public-chat messages per session show contention when many sessions run at once? Look for retries or ABORTED errors in the function logs.</p>
+<p>6</p>
+<p>Does any target return a 5xx under load? Every 5xx is a bug report. Include the request, the timestamp, and the log line.</p>
+<p>06</p>
+<p>What Kelsi gives the tester</p>
+<p>Nothing on this list is optional. Read-only access to the Google Cloud project bizer-app-a9d8b with two roles: Monitoring Viewer and Logs Viewer. No Editor, no Owner. Cloud Run metrics and function logs are how the tester reads the ceiling. A test business. Kelsi signs up a fresh account on bizer.app , names the business loadtest&lt;date&gt; , and gives the tester the login. Nothing real is connected to it. The business ID of that test business, from the URL after sign-in or from Firestore. One listing slug and state for the Tier 2 profile-page tests. A written Gemini spend cap for the engagement, and the request counts approved for Tiers 3, 4, and 5. A test window: which days and hours runs may happen. A way to reach Kelsi in real time during a run. This document.</p>
+<p>07</p>
+<p>What the tester delivers</p>
+<p>A short report, one section per tier, each with: The tool used and the exact script, checked into the repo under scripts/loadtest/ as a pull request, so the test can be re-run. Virtual users, request count, and duration of each run. p50, p95, and max latency, and the error rate, per run. The concurrency at which the target saturated and what saturation looked like from the client. Every 5xx with request, timestamp, and the matching log line. One paragraph of recommendations, with the Cloud Run CPU quota increase as the first item if the instance cap was the ceiling, as we expect.</p>
+<p>08</p>
+<p>Cleanup after the engagement Delete every document in publicChatSessions whose ID starts with loadtest- .</p>
+<p>Delete the searchRate documents whose ID starts with session_loadtest_ , and the ip_&lt;tester ip&gt;_&lt;day&gt; documents for the run days, if the search tier was used. Delete the test business and its account. Revoke the tester's Cloud project roles. Rotate nothing else. The tester never had a secret.</p>
+<p>A starting k6 script</p>
+<p>A</p>
+<p>k6 is one binary with JavaScript scripts and built-in percentile reporting. This runs Tier 3 with a fresh session per virtual user. import http from "k6/http"; import { check } from "k6"; export const options = { scenarios: { burst: { executor: "shared-iterations", vus: 20, iterations: 200, maxDuration: "5m" }, }, thresholds: { http_req_failed: ["rate&lt;0.05"], http_req_duration: ["p(95)&lt;15000"] }, }; const URL = "https://us-central1-bizer-app-a9d8b.cloudfunctions.net/askMilesPublic"; export default function () { const sessionId = `loadtest-${__VU}-${Date.now()}`; const res = http.post( URL, JSON.stringify({ data: { message: "What does Bizer do?", history: [], sessionId } }), { headers: { "Content-Type": "application/json" }, timeout: "60s" }, ); check(res, { "status 200": (r) =&gt; r.status === 200, "has text": (r) =&gt; !!r.json("result.text"), }); }</p>
+<p>k6 run loadtest-public.js</p>
+<p>For Tier 2, replace the POST with a GET of the listing URL Kelsi names. For Tier 5, add the Authorization</p>
+<p>header and the test business ID.</p>
+<p>Source of record: docs/LOAD_TESTING_BRIEF.md page disagree, the code wins.</p>
+<p>in the Bizer-App repo. Where the code and this</p>
+<p class="foot">This is the full text of the original brief. <a href="files/the-brief.pdf" download>Download the original PDF</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

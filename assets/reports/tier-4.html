@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Tier 4 Report | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Tier 4 Report. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/tier-4.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing, Tier 4 Report</strong></p>
+<p>Cache vs Model Path</p>
+<p>Project: bizer-app-a9d8b</p>
+<p>Summary</p>
+<p>Tier 4 compared the model path against a shared-cache path using the same workload pattern. The model path processed 30 distinct queries, while the cache path processed 30 repeated-query requests in each of two runs. All 90 requests completed successfully with a 0.00% error rate. The cache path was substantially faster: 816ms and 907ms average latency versus 3.28s for the model path, with p95 latency of 1.73s and 2.09s versus 5.82s.</p>
+<p>Test Scope</p>
+<p>Model path: 30 distinct queries.</p>
+<p>Results</p>
+<p>Evidence / k6 Run</p>
+<p><a href="https://us-central1-bizer-app-a9d8b.cloudfunctions.net/askMilesPublic" target="_blank" rel="noopener"><u><code>https://us-central1-bizer-app-a9d8b.cloudfunctions.net/askMilesPublic</code></u></a>Tier 4 workload: 30 distinct model queries plus two 30-request repeated-query cache runs. The supplied k6 evidence for cache run 2 used 5 VUs and 30 iterations. Threshold: http_req_failed rate &lt; 25%; observed failure rate: 0.00%.</p>
+<p>What this shows</p>
+<div class="table-wrap"><table><tr><th>Path</th><th>Requests</th><th>Avg latency</th><th>p95 latency</th><th>Max</th><th>Error rate</th><th><strong>Error rate</strong></th></tr><tr><td>Model (30 distinct queries)</td><td>30</td><td>3.28s</td><td>5.82s</td><td>5.97s</td><td>0.00%</td><td>0.00%</td></tr><tr><td>Cache (run 1, repeated query)</td><td>30</td><td>816ms</td><td>1.73s</td><td>1.98s</td><td>0.00%</td><td></td></tr><tr><td>Cache (run 2, repeated query)</td><td>30</td><td>907ms</td><td>2.09s</td><td>2.35s</td><td>0.00%</td><td></td></tr></table></div>
+<p>The cache path is roughly 3.5 to 4x faster than the model path on average. Run 1 was 4.02x faster (816ms vs 3.28s), while run 2 was 3.62x faster (907ms vs 3.28s). At p95, the cache was 2.78 to 3.36x faster (1.73 to 2.09s vs 5.82s). This provides direct performance evidence consistent with the documented behavior that a repeated identical query can be served from a shared cache after the first hit.</p>
+<p>Secondary Finding</p>
+<p>The two cache runs were reasonably consistent: 816ms average latency in run 1 versus 907ms in run 2, with p95 values of 1.73s and 2.09s. This suggests the cached result remained available across both runs rather than showing an obvious cache miss or expiry between them. Latency alone does not prove the exact cache TTL, so TTL should be verified with a controlled expiry test if that behavior matters to Kelsi.</p>
+<p>Findings</p>
+<p>• 0.00% error rate across all 90 Tier 4 requests.</p>
+<p>• Model path: 30 distinct queries, 3.28s average, 5.82s p95, 5.97s maximum.</p>
+<p>• Cache run 1: 30 requests, 816ms average, 1.73s p95, 1.98s maximum.</p>
+<p>• Cache run 2: 30 requests, 907ms average, 2.09s p95, 2.35s maximum.</p>
+<p>Request Budget</p>
+<p>Total Tier 4 requests used so far: 90, 30 model requests plus 60 cache requests. That is comfortably below the 120 requests/IP/day limit, leaving 30 requests of headroom.</p>
+<p>Recommendations</p>
+<p>Keep the shared-cache path enabled for repeated identical queries. If cache lifetime is important, run a controlled TTL test: make an initial request, repeat it within a short interval, then repeat it after increasing delays until the latency indicates a cache miss. This would establish the practical cache retention window rather than inferring it from two successful runs.</p>
+<p><strong>Evidence Images</strong></p>
+<p>Tier 4, Cache vs Model path comparison<img src="img/tier-4-1.png" alt="Figure from the report"></p>
+<p>Cache run 2, k6 results<img src="img/tier-4-2.png" alt="Figure from the report"></p>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/tier-4.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

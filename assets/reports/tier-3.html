@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Tier 3 Report | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Tier 3 Report. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/tier-3.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing, Tier 3 Report</strong></p>
+<p>Public AI Chat, askMilesPublic</p>
+<p>Project: bizer-app-a9d8b · Region: us-central1 · Prepared 2026-09-09</p>
+<h2>Summary</h2>
+<p>Tier 3 (public AI chat) was load tested using k6 against the askMilesPublic callable, following the target, body format, and session rules defined in the Bizer Load-Testing Brief. The run was scoped within Kelsi's written approval: up to 500 requests, up to $25 in Gemini spend, with an auto-abort if the error rate exceeded 25% for more than a minute. All 500 requests completed successfully with zero errors.</p>
+<h2>Approval on Record</h2>
+<ul>
+<li>Request cap: up to 500 requests</li>
+<li>Spend cap: up to $25 (Gemini)</li>
+<li>Stop condition: error rate &gt; 25% sustained for more than 1 minute</li>
+</ul>
+<h2>Target</h2>
+<p>Function: askMilesPublic (no auth required). Body: {"data": {"message": "...", "history": [], "sessionId": "loadtest-&lt;vu&gt;-&lt;ts&gt;"}}. Session cap per the brief: 12 messages per session, then a polite refusal with HTTP 200.</p>
+<h4>Script</h4>
+<p><code>import http from "k6/http";</code>
+<code>import { check } from "k6";</code>
+<code> </code>
+<code>export const options = {</code>
+<code>  scenarios: {</code>
+<code>    tier3_public_chat: {</code>
+<code>      executor: "shared-iterations",</code>
+<code>      vus: 20,</code>
+<code>      iterations: 500,</code>
+<code>      maxDuration: "10m",</code>
+<code>    },</code>
+<code>  },</code>
+<code>  thresholds: {</code>
+<code>    http_req_failed: [{ threshold: "rate&lt;0.25", abortOnFail: true, delayAbortEval: "1m" }],</code>
+<code>  },</code>
+<code>};</code>
+<code> </code>
+<code>const URL = "https://us-central1-bizer-app-a9d8b.cloudfunctions.net/askMilesPublic";</code>
+<code> </code>
+<code>export default function () {</code>
+<code>  const sessionId = `loadtest-${__VU}-${Date.now()}`;</code>
+<code>  const res = http.post(</code>
+<code>    URL,</code>
+<code>    JSON.stringify({</code>
+<code>      data: {</code>
+<code>        message: "What does Bizer do?",</code>
+<code>        history: [],</code>
+<code>        sessionId,</code>
+<code>      },</code>
+<code>    }),</code>
+<code>    { headers: { "Content-Type": "application/json" }, timeout: "60s" }</code>
+<code>  );</code>
+<code>  check(res, {</code>
+<code>    "status 200": (r) =&gt; r.status === 200,</code>
+<code>    "has text": (r) =&gt; !!r.json("result.text"),</code>
+<code>  });</code>
+<code>}</code></p>
+<h4>Results</h4>
+<div class="table-wrap"><table><tr><th><strong>VUs</strong></th><th><strong>Requests</strong></th><th><strong>Duration</strong></th><th><strong>Avg latency</strong></th><th><strong>p95 latency</strong></th><th><strong>Max latency</strong></th><th><strong>Error rate</strong></th></tr><tr><td>20</td><td>500</td><td>45.4s</td><td>1.74s</td><td>1.8s</td><td>14.45s</td><td>0.00%</td></tr></table></div>
+<p>Throughput held at roughly 11 requests/sec across the full run. Every request returned HTTP 200 with a valid, non-empty response body, no throttling, session-cap refusals, or timeouts were observed, and the error-rate threshold (which would have auto-aborted the run) was never approached.</p>
+<h4>Notable outlier</h4>
+<p>One request took 14.45 seconds, well above the 1.8s p95. Given Tier 3 is not subject to the 3-instance cap in the same way Tier 2 is, this is most likely raw Gemini response-time variance for that particular request rather than an infrastructure queueing issue, but it's worth keeping in mind if a similar spike recurs at higher concurrency.</p>
+<h2>Findings</h2>
+<ul>
+<li>0% error rate across all 500 requests, the endpoint handled 20 concurrent virtual users without any failures.</li>
+<li>No session-cap refusals encountered, since each request used a fresh session ID as required by the brief, and total messages per VU stayed well under the 12-message-per-session cap.</li>
+<li>Latency is meaningfully higher than the static/server-rendered tiers (avg 1.74s vs sub-second), consistent with this endpoint making a real Gemini model call per request.</li>
+<li>One high-latency outlier (14.45s) was observed; not yet enough data to say whether this is a one-off or a recurring pattern at this concurrency.</li>
+</ul>
+<h2>Recommendations</h2>
+<ul>
+<li>If further Tier 3 testing is approved, a slightly larger run (e.g. 1,000+ requests, still within a set spend cap) would clarify whether the 14.45s outlier recurs or was a one-off.</li>
+<li>No infrastructure concerns identified at this scale, 20 concurrent users is comfortably handled.</li>
+</ul>
+<h2>Next Steps</h2>
+<ul>
+<li>Move to Tier 5 (signed-in Miles), test account credentials and business ID already obtained; ID token exchange and Kelsi's request-count approval for this tier are the remaining steps before running.</li>
+</ul>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/tier-3.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

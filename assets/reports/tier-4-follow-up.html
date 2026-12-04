@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Tier 4 Follow-Up | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Tier 4 Follow-Up. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/tier-4-follow-up.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing </strong><strong>,  Tier 4 Follow-Up</strong></p>
+<p>Concurrency Follow-Up &amp; Model-Run Evidence</p>
+<p>Project: bizer-app-a9d8b ·</p>
+<p>Summary</p>
+<p>Kelsi requested two follow-ups to the original Tier 4 report: (1) an isolated cache-path run at 1 VU to test whether concurrent VUs were contending on a rate-limit or session transaction, and (2) terminal screenshot evidence for the original 30-query model-path run, since the report only included the cache-path screenshots. This document covers both.</p>
+<p>Follow-Up 1: Cache Path at 1 VU (Contention Check)</p>
+<p>Kelsi's hypothesis: the per-session/per-IP rate-limit transaction may contend across concurrent VUs, inflating p95 latency. Prediction: if true, removing concurrency (1 VU instead of 5) should bring p95 down close to the median.</p>
+<p>Script</p>
+<p><code>import http from "k6/http";
+import { check } from "k6";
+ 
+export const options = {
+  scenarios: {
+    tier4_cache_1vu: {
+      executor: "shared-iterations",
+      vus: 1,
+      iterations: 20,
+      maxDuration: "2m",
+    },
+  },
+  thresholds: {
+    http_req_failed: [{ threshold: "rate&lt;0.25", abortOnFail: true, delayAbortEval: "1m" }],
+  },
+};
+ 
+const URL = "</code><a href="https://us-central1-bizer-app-a9d8b.cloudfunctions.net/bizerSearchStream" target="_blank" rel="noopener"><u><code>https://us-central1-bizer-app-a9d8b.cloudfunctions.net/bizerSearchStream</code></u></a><code>";
+ 
+export default function () {
+  const sessionId = `loadtest-${__VU}-${Date.now()}`;
+  const res = http.post(
+    URL,
+    JSON.stringify({ query: "how to start a business", sessionId }),
+    { headers: { "Content-Type": "application/json" }, timeout: "30s" }
+  );
+  check(res, { "status 200": (r) =&gt; r.status === 200 });
+}</code></p>
+<p>Results, comparing concurrency levels</p>
+<div class="table-wrap"><table><tr><th><strong>Run</strong></th><th><strong>VUs</strong></th><th><strong>Requests</strong></th><th><strong>Median</strong></th><th><strong>p95</strong></th><th><strong>Max</strong></th><th><strong>Error rate</strong></th></tr><tr><td>Cache, 5 VU (run 1)</td><td>5</td><td>30</td><td>593ms</td><td>1.73s</td><td>1.98s</td><td>0.00%</td></tr><tr><td>Cache, 5 VU (run 2)</td><td>5</td><td>30</td><td>597ms</td><td>2.09s</td><td>2.35s</td><td>0.00%</td></tr><tr><td>Cache, 1 VU (follow-up)</td><td>1</td><td>20</td><td>639ms</td><td>1.39s</td><td>9.64s</td><td>0.00%</td></tr></table></div>
+<p>Partial support for the contention theory: p95 dropped from roughly 1.7-2.1s at 5 VUs to 1.39s at 1 VU  a meaningful improvement consistent with some inter VU contention on the rate-limit/session path. However, p95 did not collapse down to near the median (639ms) as a full confirmation would predict; it remains roughly double the median even with concurrency removed.</p>
+<p>A new, unexplained data point also emerged: this 1 VU run produced a 9.64 second maximum, far above anything seen in either 5 VU run (max 1.98-2.35s). Since this run was strictly sequential (1 VU, no concurrent requests), this outlier cannot be attributed to inter-VU contention. It may indicate a separate, intermittent issue (e.g. a cold cache moment or backend hiccup) unrelated to the concurrency question, and is flagged here as an open item rather than folded into a conclusion.</p>
+<p>Follow-Up 2: Model-Run Screenshot Evidence</p>
+<p>Kelsi asked for terminal screenshot evidence of the 30 query model path run, since the original report included only cache path screenshots.</p>
+<p><em>Model-path re-run: script header and threshold pass confirmation.</em></p>
+<p><em>Model-path : full results.</em><em> consistent with normal run</em><em> </em><em>to</em><em> </em><em>run variance in real Gemini</em><em> </em><em>backed search latency, not a script or configuration change.</em></p>
+<p>Model path run</p>
+<div class="table-wrap"><table><tr><th><strong>Run</strong></th><th><strong>Requests</strong></th><th><strong>Avg</strong></th><th><strong>Median</strong></th><th><strong>p95</strong></th><th><strong>Max</strong></th><th><strong>Error rate</strong></th></tr><tr><td>Model </td><td>30</td><td>3.16s</td><td>2.78s</td><td>6.26s</td><td>7.19s</td><td>0.00%</td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table></div>
+<p>Findings</p>
+<p>The contention theory is partially supported: reducing concurrency from 5 VUs to 1 VU improved p95 latency on the cache path by roughly 25-35%, suggesting some real contention on the per session/per IP transaction under concurrent load.</p>
+<p>p95 did not fully collapse to the median even at 1 VU, so contention alone doesn't fully explain the tail latency  there may be an additional, separate source of occasional slow responses (see the 9.64s outlier).</p>
+<p>The model path endpoint shows meaningful variance in tail latency (p95 ranging 6.3s, which is normal for a live model backed path but worth keeping in mind when citing a single run's numbers as representative.</p>
+<p>Recommendations</p>
+<p>If pinning down the exact source of the 9.64s single VU outlier matters, a small dedicated test isolating cold cache cold start conditions (e.g. spaced out single requests after idle periods) would help separate that from the contention question.</p>
+<p>Treat single 30 request model path samples as indicative, not precise, given the observed run to run variance.</p>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/tier-4-follow-up.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

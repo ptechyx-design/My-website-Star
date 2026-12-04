@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Brief Questions Follow-Up | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Brief Questions Follow-Up. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/brief-follow-up.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing, Brief Questions Follow-Up</strong></p>
+<p>Covering Q2, Q3, and Q4 from Section 05 of the Load-Testing Brief</p>
+<p>Project: bizer-app-a9d8b · Region: us-central1 · Prepared 2026-09-11</p>
+<h2>Summary</h2>
+<p>This round of testing addressed three of the brief's six "what we want to learn" questions: per-instance concurrency behavior on Tier 2 (Q2), askMilesPublic latency across three concurrency levels (Q3), and cold-start cost (Q4, partially complete). The headline finding is that a 250-virtual-user Tier 2 run completed cleanly on a single Cloud Run instance, which reframes the earlier, smaller-scale Tier 2 queueing observations as likely cold-start artifacts rather than a true concurrency ceiling.</p>
+<h2>Q2, Per-Instance Concurrency (bizListingPage)</h2>
+<p>Question from the brief: does Bizer reach Cloud Run's default 80-concurrent-request-per-instance ceiling before latency degrades, or does memory/CPU bite first?</p>
+<h4>Script</h4>
+<p><code>import http from "k6/http";</code>
+<code>import { check } from "k6";</code>
+<code> </code>
+<code>export const options = {</code>
+<code>  scenarios: {</code>
+<code>    tier2_high: {</code>
+<code>      executor: "ramping-vus",</code>
+<code>      startVUs: 0,</code>
+<code>      stages: [</code>
+<code>        { duration: "1m", target: 100 },</code>
+<code>        { duration: "2m", target: 250 },</code>
+<code>        { duration: "1m", target: 0 },</code>
+<code>      ],</code>
+<code>    },</code>
+<code>  },</code>
+<code>  thresholds: {</code>
+<code>    http_req_failed: [{ threshold: "rate&lt;0.25", abortOnFail: true, delayAbortEval: "1m" }],</code>
+<code>  },</code>
+<code>};</code>
+<code> </code>
+<code>const targets = [</code>
+<code>  "https://bizer.app/biz/la/southern-farms-specialty-meats",</code>
+<code>  "https://bizer.app/biz/la/southern-farms-specialty-meats.md",</code>
+<code>  "https://bizer.app/sitemap-directory.xml",</code>
+<code>  "https://bizer.app/sitemap-sites.xml",</code>
+<code>];</code>
+<code> </code>
+<code>export default function () {</code>
+<code>  const url = targets[Math.floor(Math.random() * targets.length)];</code>
+<code>  const res = http.get(url);</code>
+<code>  check(res, { "status 200": (r) =&gt; r.status === 200 });</code>
+<code>}</code></p>
+<h4>Results, ramping to 250 VUs over 4 minutes</h4>
+<div class="table-wrap"><table><tr><th><strong>Requests</strong></th><th><strong>Duration</strong></th><th><strong>Avg</strong></th><th><strong>p95</strong></th><th><strong>Max</strong></th><th><strong>Error rate</strong></th></tr><tr><td>80,698</td><td>4m00s</td><td>387ms</td><td>676ms</td><td>13.87s</td><td>0.00%</td></tr></table></div>
+<p>Zero errors across all 80,698 requests at up to 250 concurrent virtual users. Latency stayed low and stable (p95 676ms) despite far exceeding the concurrency levels (30-100 VUs) where earlier testing showed queueing.</p>
+<h4>Cloud Run instance count during the run</h4>
+<p><img src="img/brief-follow-up-1.png" alt="Figure from the report"></p>
+<p><em>Container instance count for bizListingPage during the 250-VU run: never exceeded 1 active instance.</em></p>
+<h4>Finding</h4>
+<p>The service never scaled beyond a single instance while serving 250 concurrent virtual users cleanly. This means the per-instance concurrency ceiling was not reached at this load level, either the configured concurrency-per-instance is set well above Cloud Run's 80 default, or each request completes quickly enough (median ~340ms) that 250 virtual users never produced enough true simultaneous in-flight requests to force scaling.</p>
+<p>This reframes the earlier Tier 2 finding: the queueing and elevated Pending time observed at only 30-100 VUs in the original Tier 2 testing does not fit a picture where 250 VUs runs cleanly on one instance. It is more likely that the earlier queueing was a cold-start artifact (the instance spinning up to handle a sudden burst) rather than evidence of a true concurrency ceiling, consistent with the Q4 finding below.</p>
+<h2>Q3, askMilesPublic at 5, 10, and 20 VUs</h2>
+<p>Question from the brief: what are p50 and p95 latencies for askMilesPublic at 5, 10, and 20 virtual users, and where does the error rate leave zero?</p>
+<h4>Results</h4>
+<div class="table-wrap"><table><tr><th><strong>VUs</strong></th><th><strong>Requests</strong></th><th><strong>Avg</strong></th><th><strong>Median</strong></th><th><strong>p95</strong></th><th><strong>Max</strong></th><th><strong>Error rate</strong></th></tr><tr><td>5</td><td>20</td><td>3.94s</td><td>1.17s</td><td>13.67s</td><td>13.78s</td><td>0.00%</td></tr><tr><td>10</td><td>20</td><td>1.25s</td><td>1.25s</td><td>1.52s</td><td>1.78s</td><td>0.00%</td></tr><tr><td>20</td><td>500</td><td>1.74s</td><td>~1.36s</td><td>1.8s</td><td>14.45s</td><td>0.00%</td></tr></table></div>
+<p>Error rate stayed at 0% across all three concurrency levels, it never "leaves zero" in this range, so no failure threshold was found between 5 and 20 VUs.</p>
+<h4>Finding</h4>
+<p>Latency does not scale predictably with concurrency here. The 10-VU run was in fact the tightest and most consistent (p95 1.52s), while both the 5-VU and 20-VU runs each had a single rare outlier (13-14s) pulling the tail up. Since this pattern doesn't correlate with concurrency level, it points to occasional Gemini response-time variance rather than a concurrency-driven bottleneck. The consistent theme across Tier 3 testing is a long tail on individual requests (roughly 1-in-20 to 1-in-500 requests taking 13-15s) independent of load.</p>
+<h2>Q4, Cold-Start Cost (Partial)</h2>
+<p>Question from the brief: is the first request after a quiet period materially slower than the rest on functions other than askMiles?</p>
+<h4>Result so far</h4>
+<p>A single request to the bizListingPage listing URL, sent after an idle gap of roughly 15+ minutes (no prior requests to this endpoint), returned in 9.59 seconds, dramatically slower than the 250-350ms typical latency seen on this same endpoint under active testing.</p>
+<p><strong>Status: incomplete. </strong>A warm-request comparison immediately following this cold sample was not captured before testing moved on to the Q2 concurrency run. The cold sample (9.59s) is on record, but a same-session warm baseline is still needed to state a precise cold-vs-warm delta.</p>
+<p><strong>Open item: re-run loadtest-tier2-coldstart.js once (no wait needed, instance should now be warm) to capture the warm comparison and close out Q4.</strong></p>
+<h2>Findings Summary</h2>
+<ul>
+<li>Q2: No concurrency ceiling found up to 250 VUs on Tier 2; the service ran on a single instance throughout with 0% errors.</li>
+<li>Q3: No error-rate threshold found between 5 and 20 VUs on askMilesPublic; latency shows an occasional long tail (13-15s) independent of concurrency level, suggesting Gemini-side variance rather than infrastructure scaling.</li>
+<li>Q4: Cold-start cost appears real and significant (9.59s vs. ~250-350ms warm) based on one sample, but needs a same-session warm comparison to confirm the delta precisely.</li>
+<li>Combined, Q2 and Q4 findings suggest the earlier Tier 2 report's queueing observations (seen at only 30-100 VUs) were likely cold-start related rather than a genuine concurrency ceiling, worth noting as a revision to that earlier conclusion.</li>
+</ul>
+<h2>Recommendations</h2>
+<ul>
+<li>Complete the Q4 warm-comparison run to confirm the cold-start delta with a same-session pair.</li>
+<li>If cold start is confirmed as the real driver of the earlier Tier 2 queueing, the Cloud Run CPU quota recommendation from the original Tier 2 report should be revisited, a minimum-instance setting (keeping at least one instance always warm) may be a more targeted fix than a quota increase.</li>
+<li>Q5 (Firestore transaction contention on the public-chat session counter) remains open and can be checked directly from existing Cloud Run logs for the original Tier 3 run, without needing new requests.</li>
+</ul>
+<h2>Outstanding From the Brief</h2>
+<ul>
+<li>Q4 warm-comparison sample (see above).</li>
+<li>Q5: check Cloud Run logs for askMilesPublic during a concurrent run for retries/ABORTED errors on the session-counting transaction.</li>
+<li>Scripts checked into scripts/loadtest/ in the Bizer-App repo as a pull request, not yet done.</li>
+<li>End-of-engagement cleanup (delete loadtest- prefixed data, revoke tester access), not yet due, pending remaining test items.</li>
+</ul>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/brief-follow-up.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

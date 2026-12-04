@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Testing, QA Report | Star Portfolio</title>
+<meta name="description" content="Bizer Testing, QA Report. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/functional-qa-report.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Testing, QA Report</strong></p>
+<p>Business Onboarding, Profile Updates, QR Generation &amp; Public Chat Validation</p>
+<p>Project: bizer-app-a9d8b  ·  Region: us-central1  ·  Prepared 2026-09-17</p>
+<p><strong>1. BUSINESS CREATION &amp; PROFILE UPDATES</strong></p>
+<ul>
+<li><strong>Business Added: </strong>Created the test business profile for <strong>Summit Home Services</strong> (Atlanta, GA).</li>
+<li><strong>Data Ingestion Test: </strong>Prompted Miles via internal chat to add a <em>"5-year remodeling warranty"</em> directly to the business profile.</li>
+<li><strong>Result: </strong>Miles successfully ingested the new details, updated the internal <em>Business Plan</em> under <em>Products &amp; Services</em>, and reflected the changes across the account records.</li>
+</ul>
+<div class="table-wrap"><table><tr><th><img src="img/functional-qa-report-1.png" alt="Figure from the report"><br><em>Figure 1.1: Miles Chat Ingestion Confirmation</em></th><th><img src="img/functional-qa-report-2.png" alt="Figure from the report"><br><em>Figure 1.2: Updated Business Plan Record</em></th></tr></table></div>
+<p><strong>2. QR CODE GENERATION &amp; TESTING</strong></p>
+<ul>
+<li><strong>Asset Generated: </strong>Created a functional QR flyer for Summit Home Services.</li>
+<li><strong>Testing Result: </strong>Scanning the QR code triggers a pre-formatted email prompt (<code>mailto:ptechyx@gmail.com</code>) for estimate requests.</li>
+<li><strong>Note &amp; Nuance: </strong>If the ultimate goal is to direct users to a public Bizer web profile rather than launching an email client, the QR target should be updated from a mailto: scheme to the canonical web URL once self-publishing goes live.</li>
+</ul>
+<div class="table-wrap"><table><tr><th><img src="img/functional-qa-report-3.png" alt="Figure from the report"><br><em>Figure 2.1: Generated QR Code for Summit Home Services</em></th></tr></table></div>
+<p><strong>3. PUBLIC CHAT GROUNDING &amp; ACCURACY TEST</strong></p>
+<ul>
+<li><strong>Ethics / Claiming Flag: </strong>The provided target (<em>Southern Farms Specialty Meats</em>) is a real, unaffiliated, unclaimed business in Cut Off, LA. To avoid ethical issues with claiming non-owned entities, testing was conducted directly through the existing public widget on its directory page.</li>
+<li><strong>Test Prompts &amp; Accuracy Evaluation:</strong></li>
+<li><em>Product Query ("Do you sell beef?"): </em>Returned exact cuts (boneless ribeye, brisket, tri tip), burger varieties, and local contact details accurately.</li>
+<li><em>Fact Query ("Are you veteran-owned?"): </em>Accurately confirmed Marine Corps veteran ownership matching directory records.</li>
+<li><em>Edge Case ("Do you deliver nationwide?"): </em>Correctly answered <strong>No</strong> without hallucinating, providing exact local delivery schedules and drop-off points instead.</li>
+</ul>
+<div class="table-wrap"><table><tr><th><img src="img/functional-qa-report-4.png" alt="Figure from the report"><br><em>Figure 3.1: Unclaimed Business Directory Landing Page</em></th></tr></table></div>
+<div class="table-wrap"><table><tr><th><img src="img/functional-qa-report-5.png" alt="Figure from the report"><br><em>Figure 3.2: Miles Response (Veteran-Owned Check)</em></th><th><img src="img/functional-qa-report-6.png" alt="Figure from the report"><br><em>Figure 3.3: Miles Response (Nationwide Delivery Check)</em></th></tr></table></div>
+<p><strong>4. SUMMARY OF FINDINGS</strong></p>
+<div class="table-wrap"><table><tr><th><strong>Key Takeaways &amp; System Status:</strong><br><strong>Core Mechanism Verified: </strong>Public Miles accurately pulls from live directory data and grounds responses without hallucinating missing fields.<br><strong>Pending Real-Time Sync Item: </strong>Verifying that newly added profile info updates in real time on the public chat widget requires either publishing Summit Home Services live or testing on an owned business profile.</th></tr></table></div>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/functional-qa-report.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>

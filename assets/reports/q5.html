@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizer Load Testing, Q5 Report | Star Portfolio</title>
+<meta name="description" content="Bizer Load Testing, Q5 Report. Full report from the Bizer testing case study in the Star portfolio by Abiola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EB;--ink:#141412;--grey:#6E6A60;--black:#111110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--black);color:var(--cream);padding:18px clamp(20px,6vw,72px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.topbar a{color:var(--cream);font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.topbar a:hover{text-decoration:underline;text-underline-offset:4px}
+main{max-width:780px;margin:0 auto;padding:56px 22px 90px}
+.doc-kicker{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);margin-bottom:18px}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px}
+h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:19px;margin:30px 0 10px}
+h4{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;font-size:16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:6px;font-size:16px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(20,20,18,.07);padding:1px 5px;border-radius:3px}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid rgba(20,20,18,.35);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:rgba(20,20,18,.06);font-family:Archivo,system-ui,sans-serif;font-size:13px}
+img{max-width:100%;height:auto;display:block;margin:18px 0;border:1px solid rgba(20,20,18,.2)}
+.foot{margin-top:56px;padding-top:20px;font-size:13.5px;color:var(--grey)}
+.foot a{color:var(--ink);font-weight:700}
+pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../../index.html#testing">Star Portfolio, Testing and QA</a><a href="files/q5.docx" download>Download the original Word document</a></div>
+<main>
+<p class="doc-kicker">Bizer case study, full report</p>
+<p><strong>Bizer Load Testing, Q5 Report</strong></p>
+<p>Firestore Transaction Contention, Public Chat Session Counter</p>
+<p>Project: bizer-app-a9d8b · Region: us-central1 · Prepared 2026-09-11</p>
+<h2>Question From the Brief</h2>
+<p>"Does the Firestore transaction that counts public-chat messages per session show contention when many sessions run at once? Look for retries or ABORTED errors in the function logs."</p>
+<h2>Method</h2>
+<p>Cloud Run Logs for askMilesPublic were reviewed for the exact window of the original Tier 3 load test (500 requests, 20 concurrent virtual users), identified via the distinctive User-Agent string "Grafana k6 2.2.0" that all test traffic carries. The test window was located starting 2026-09-10 13:27:49 WAT. All log entries in this window were reviewed and searched for the terms "ABORTED" and "retry".</p>
+<h2>Result</h2>
+<div class="table-wrap"><table><tr><th><strong>Entries reviewed</strong></th><th><strong>Status codes seen</strong></th><th><strong>"ABORTED" found</strong></th><th><strong>"retry" found</strong></th></tr><tr><td>130+ (test window)</td><td>200 only</td><td>No</td><td>No</td></tr></table></div>
+<p>Every log entry in the test window shows a clean POST 200 response. No ABORTED errors, no retry messages, and no error text of any kind appear anywhere in the reviewed window.</p>
+<h2>Finding</h2>
+<p>No evidence of Firestore transaction contention on the public-chat session-counting transaction was found at 20 concurrent virtual users / 500 total requests. The session-counter transaction appears to handle this level of concurrent write load cleanly, with no visible retries or aborts in the function logs.</p>
+<p>This is a negative result (absence of contention), which is itself informative: it suggests the session-counting mechanism is not a bottleneck at the concurrency levels tested so far. Note that this was only tested at one concurrency level (20 VUs); higher concurrency on this specific endpoint has not been tested, so this finding should not be read as ruling out contention at higher scale.</p>
+<h2>Recommendation</h2>
+<ul>
+<li>No action needed based on this finding alone, the session-counter transaction shows no signs of stress at 20 VUs.</li>
+<li>If higher-concurrency testing on askMilesPublic is done in the future (beyond the 20 VUs tested here), it would be worth re-checking logs for ABORTED/retry at that higher level, since contention issues often only appear closer to a system's real capacity limit.</li>
+</ul>
+<p class="foot">This is the full original report from the Bizer testing work. <a href="files/q5.docx" download>Download the original Word document</a> or <a href="../../index.html#testing">return to the case study</a>.</p>
+</main>
+</body>
+</html>
